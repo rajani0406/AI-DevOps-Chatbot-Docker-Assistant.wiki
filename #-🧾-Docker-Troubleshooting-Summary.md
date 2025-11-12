@@ -30,6 +30,52 @@
 | Check resource usage | Identify memory or CPU bottlenecks | `docker stats` |
 | Verify image source | Prevent using wrong image version | `docker inspect <container_id> | grep Image` |
 
+While building Docker images, encountered the error “Temporary failure resolving”, which usually occurs due to DNS resolution issues within the Docker build environment. To fix this, updated Docker’s daemon configuration using the following steps:
+
+sudo vi /etc/docker/daemon.json
+
+
+Then, I added the DNS configuration below:
+
+{ "dns": ["8.8.8.8", "4.4.4.4"] }
+
+
+After saving the file, I restarted Docker with:
+
+sudo systemctl restart docker
+
+
+Alternatively, connecting to a different network (such as another Wi-Fi or mobile hotspot) can also resolve this issue.
+For more details, refer to this helpful discussion: [AskUbuntu – Temporary Failure Resolving Error](https://askubuntu.com/questions/91543/apt-get-update-fails-to-fetch-files-temporary-failure-resolving-error)
+.
+
+Another common issue faced was port conflicts, where a container failed to start because the required port was already in use. For example, if port 80 was occupied by Apache, resolved it by stopping the service:
+
+sudo systemctl stop apache2
+
+
+After that, restarting the container or updating the port mapping in the docker-compose.yml file (e.g., changing "8080:80") fixed the problem.
+
+Sometimes, a container would fail to start because a dependent service (such as a database, cache, or API) was not running. In such cases, just checked the container status with:
+
+docker ps --filter "name=<dependent_service>"
+
+
+and started it if necessary:
+
+docker start <dependent_service>
+
+
+Lastly, it’s important to check for version mismatches between Docker, Docker Compose, and the images being used. Running the following commands helped ensure compatibility:
+
+docker --version
+docker-compose version
+
+
+If mismatches were found, updating Docker and Compose to their latest stable versions resolved most build and runtime inconsistencies.
+
+Overall, these steps—addressing DNS errors, port conflicts, dependency containers, and version mismatches—have proven to be reliable solutions for most real-world Docker troubleshooting scenarios.
+
 ---
 
 🧰 **Author:** Rajani
